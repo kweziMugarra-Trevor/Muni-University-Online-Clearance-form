@@ -24,7 +24,7 @@ A local demonstration prototype for student clearance, built with HTML, CSS, Jav
    node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
    ```
 
-4. Open `server/.env` in VS Code. Copy the random string just printed into `JWT_SECRET=`. Set `ADMIN_EMAIL` to a test email and `ADMIN_PASSWORD` to your own unique password of at least 12 characters. Optionally change `UNIVERSITY_NAME` to `Muni University`. Save the file. Don't share or commit `.env`.
+4. Open `server/.env` in VS Code. Copy the random string just printed into `JWT_SECRET=`. Set `ADMIN_EMAIL` to a test email and `ADMIN_PASSWORD` to your own unique password of at least 12 characters. Keep the default `UNIVERSITY_NAME=Sample University` for the seven-office demo; don't use a real public university's name to imply its policies are configured. Save the file. Don't share or commit `.env`.
 5. In the same terminal run:
 
    ```powershell
@@ -52,5 +52,9 @@ The seeded departments are examples, not confirmed Muni policy. Your team can ag
 Authentication and database protection need substantial further work, including verified identities, secure sessions, audit coverage, HTTPS, data protection, and a proper security review before any real deployment. See `server/README.md` for setup details and security limitations. Do not commit secrets, databases, personal data or `node_modules` to GitHub.
 
 ## Notes for project work
+
+Signup now asks students to choose their university before entering account details. The initializer adds these 10 institution choices idempotently: Makerere University, Mbarara University of Science and Technology, Kyambogo University, Gulu University, Busitema University, Muni University, Kabale University, Lira University, Soroti University and Mountains of the Moon University. The list is only for the demonstration; these institutions are not assigned sample offices. The seven generic sample offices remain limited to the configured demo institution, and an institution without configured offices cannot start a clearance request. No university's actual clearance requirements have been confirmed here, and the demo must not be presented as an official clearance service.
+
+Reference note for institution names: [Notes to Schools 2027–2028](https://news.mak.ac.ug/wp-content/uploads/2026/11/NOTES-TO-SCHOOLS-2027-2028.pdf). This reference does not establish clearance rules for the demo.
 
 Keep backups of your original files. Review and understand changes with your teammates, test against your own requirements and disclose AI assistance in line with your university's rules.

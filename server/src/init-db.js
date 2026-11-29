@@ -14,6 +14,18 @@ if (!email(adminEmail) || !password(adminPassword, 12) || !text(adminName, 150) 
 }
 const db = require("./db");
 const schema = fs.readFileSync(path.join(__dirname, "..", "..", "database", "schema.sql"), "utf8");
+const publicUniversities = [
+  "Makerere University",
+  "Mbarara University of Science and Technology",
+  "Kyambogo University",
+  "Gulu University",
+  "Busitema University",
+  "Muni University",
+  "Kabale University",
+  "Lira University",
+  "Soroti University",
+  "Mountains of the Moon University"
+];
 const offices = [
   ["Library", "Books returned and no fines"], ["Finance", "Tuition and fees fully paid"],
   ["Accommodation", "Hall room handed over, no damages"], ["Sports", "Sports equipment returned"],
@@ -26,6 +38,9 @@ try {
     if (!existing) db.exec(schema);
     // Existing databases with duplicate active requests require manual cleanup first.
     db.exec("CREATE UNIQUE INDEX IF NOT EXISTS idx_one_active_request ON clearance_requests (student_id) WHERE status != 'cleared'");
+    // Seed institution choices only. These universities receive no sample offices or policy assumptions.
+    const addUniversity = db.prepare("INSERT OR IGNORE INTO universities (name) VALUES (?)");
+    publicUniversities.forEach((name) => addUniversity.run(name));
     let uni = db.prepare("SELECT id FROM universities WHERE name = ?").get(uniName.trim());
     if (!uni) {
       uni = { id: db.prepare("INSERT INTO universities (name) VALUES (?)").run(uniName.trim()).lastInsertRowid };
