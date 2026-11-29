@@ -35,7 +35,12 @@ test("local initialization, API authorization, validation and clearance lifecycl
   }
   const unis = await request("/api/auth/universities");
   assert.equal(unis.status, 200);
-  assert.equal(unis.data.length, 1);
+  const expectedUniversities = ["Makerere University", "Mbarara University of Science and Technology", "Kyambogo University", "Gulu University", "Busitema University", "Muni University", "Kabale University", "Lira University", "Soroti University", "Mountains of the Moon University", "Test University"];
+  assert.equal(unis.data.length, expectedUniversities.length);
+  assert.deepEqual(unis.data.map((uni) => uni.name).sort(), [...expectedUniversities].sort());
+  assert.equal(db.prepare("SELECT COUNT(*) AS count FROM users WHERE email = ?").get(env.ADMIN_EMAIL).count, 1);
+  assert.equal(db.prepare("SELECT COUNT(*) AS count FROM departments").get().count, 7);
+  assert.equal(db.prepare("SELECT COUNT(*) AS count FROM departments d JOIN universities u ON u.id = d.university_id WHERE u.name != 'Test University'").get().count, 0);
   assert.equal((await request("/api/missing")).status, 404);
   assert.equal((await request("/api/admin/departments")).status, 401);
   assert.equal((await request("/api/auth/login", "POST", {email: {}, password: []})).status, 400);
@@ -45,7 +50,8 @@ test("local initialization, API authorization, validation and clearance lifecycl
   const admin = await request("/api/auth/login", "POST", {email: env.ADMIN_EMAIL, password: env.ADMIN_PASSWORD});
   assert.equal(admin.status, 200);
   const adminToken = admin.data.token;
-  const studentInfo = {fullName:"Student A", email:"student@test.example", password:"student-password", regNumber:"REG-A", universityId:unis.data[0].id};
+  const configuredUniversityId = unis.data.find((uni) => uni.name === "Test University").id;
+  const studentInfo = {fullName:"Student A", email:"student@test.example", password:"student-password", regNumber:"REG-A", universityId:configuredUniversityId};
   assert.equal((await request("/api/auth/register", "POST", studentInfo)).status, 201);
   assert.equal((await request("/api/auth/register", "POST", studentInfo)).status, 409);
   const student = await request("/api/auth/login", "POST", studentInfo);
@@ -54,6 +60,12 @@ test("local initialization, API authorization, validation and clearance lifecycl
   assert.equal((await request("/api/admin/departments", "GET", undefined, st)).status, 403);
   assert.equal((await request("/api/clearance", "POST", {}, st)).status, 201);
   assert.equal((await request("/api/clearance", "POST", {}, st)).status, 409);
+  const unconfiguredUniversityId = unis.data.find((uni) => uni.name === "Muni University").id;
+  const unconfiguredStudent = { fullName:"Student B", email:"student-b@test.example", password:"student-password", regNumber:"REG-B", universityId:unconfiguredUniversityId };
+  assert.equal((await request("/api/auth/register", "POST", unconfiguredStudent)).status, 201);
+  const unconfiguredLogin = await request("/api/auth/login", "POST", unconfiguredStudent);
+  assert.equal(unconfiguredLogin.status, 200);
+  assert.equal((await request("/api/clearance", "POST", {}, unconfiguredLogin.data.token)).status, 400);
   assert.throws(() => db.prepare("INSERT INTO clearance_requests (student_id) VALUES (?)").run(student.data.user.id), /UNIQUE/);
   const departments = (await request("/api/admin/departments", "GET", undefined, adminToken)).data;
   assert.equal(departments.length, 7);
