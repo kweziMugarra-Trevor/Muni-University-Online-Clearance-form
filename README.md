@@ -6,7 +6,7 @@ A local demonstration prototype for student clearance, built with HTML, CSS, Jav
 
 ## What's included
 
-- `client/` — sign-in, registration, student, officer, administrator and certificate verification pages, plus CSS and browser JavaScript.
+- `client/` — sign-in, registration, student, officer, administrator and certificate verification pages, plus CSS and browser JavaScript. `client/university-form-demo.html` is a standalone, unofficial print-only preview with cited fields/offices where a source form was found and evidence-backed guidance where it was not; it does not submit or store data.
 - `server/` — Express API, authentication, validation and tests.
 - `database/schema.sql` — database structure and relationships.
 - `server/.env.example` — configuration template. Your private `.env` and database are not included.
@@ -47,7 +47,7 @@ The seeded departments are examples, not confirmed Muni policy. Your team can ag
 
 ## Tests and limits
 
-`npm test` runs local API lifecycle and access-control checks using a temporary database. The demo does not automatically check tuition, performance, library records or university identity, nor does it implement official signatures or approval by a dean or vice-chancellor. Its department approval and certificate are demonstrations only.
+`npm test` runs local API lifecycle and access-control checks using a temporary database. The standalone university form demo has separate checks: run `node --test client/test/university-form-demo.test.js` from the project root. The demo does not automatically check tuition, performance, library records or university identity, nor does it implement official signatures or approval by a dean or vice-chancellor. Its department approval and certificate are demonstrations only.
 
 Authentication and database protection need substantial further work, including verified identities, secure sessions, audit coverage, HTTPS, data protection, and a proper security review before any real deployment. See `server/README.md` for setup details and security limitations. Do not commit secrets, databases, personal data or `node_modules` to GitHub.
 
